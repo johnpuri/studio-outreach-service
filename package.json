@@ -1,0 +1,17 @@
+{
+  "name": "studio-outreach-service",
+  "version": "1.0.0",
+  "description": "Screenshot-First Inline CID Mailer and 14-Day Tokenized Preview Gateway",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1",
+    "jsonwebtoken": "^9.0.2",
+    "dotenv": "^16.4.7"
+  }
+}
