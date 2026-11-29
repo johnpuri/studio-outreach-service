@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autonomous Studio | Operator Mission Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0b0f19; color: #f1f5f9; }
+    .badge-dentist { background: #064e3b; color: #34d399; }
+    .badge-restaurant { background: #78350f; color: #fbbf24; }
+    .badge-salon { background: #831843; color: #f472b6; }
+    .badge-contractor { background: #1e3a8a; color: #60a5fa; }
+  </style>
+</head>
+<body class="p-6">
+  <!-- Top Navigation & Status -->
+  <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">AS</div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          Studio Mission Control
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">● Lenovo Server Active</span>
+        </h1>
+        <p class="text-xs text-slate-400">Autonomous Website Modernization & Client Acquisition Pipeline</p>
+      </div>
+    </div>
+    
+    <!-- Apify Budget Indicator -->
+    <div class="flex items-center gap-6 bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800">
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-400 font-medium">Apify Monthly Spend</span>
+          <span class="text-emerald-400 font-bold">$14.85 / $75.00</span>
+        </div>
+        <div class="w-48 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-500 rounded-full" style="width: 19.8%"></div>
+        </div>
+      </div>
+      <div class="h-8 w-px bg-slate-800"></div>
+      <div>
+        <span class="text-xs text-slate-400 block font-medium">OpenCode Go Engine</span>
+        <span class="text-xs text-indigo-400 font-semibold">DeepSeek V4.1 ($100 Pool)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 5 Core KPI Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 my-6">
+    <div onclick="setFilter('who_to_send')" class="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 rounded-xl transition">
+      <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Who To Send</span>
+      <div class="flex items-baseline justify-between mt-2">
+        <span id="kpi-ready" class="text-2xl font-bold text-white">1</span>
+        <span class="text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full font-medium">Drafts Ready</span>
+      </div>
+    </div>
+
+    <div onclick="setFilter('what_sent')" class="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 rounded-xl transition">
+      <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">What Already Sent</span>
+      <div class="flex items-baseline justify-between mt-2">
+        <span id="kpi-sent" class="text-2xl font-bold text-white">2</span>
+        <span class="text-xs text-indigo-400 bg-indigo-400/10 px-2 py-0.5 rounded-full font-medium">Zero-Link CID</span>
+      </div>
+    </div>
+
+    <div onclick="setFilter('who_responded')" class="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 rounded-xl transition">
+      <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Who Responded</span>
+      <div class="flex items-baseline justify-between mt-2">
+        <span id="kpi-replied" class="text-2xl font-bold text-emerald-400">2</span>
+        <span class="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full font-medium">Inbound Triage</span>
+      </div>
+    </div>
+
+    <div onclick="setFilter('who_to_follow_up')" class="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 rounded-xl transition">
+      <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Who To Follow Up</span>
+      <div class="flex items-baseline justify-between mt-2">
+        <span id="kpi-followup" class="text-2xl font-bold text-amber-400">1</span>
+        <span class="text-xs text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full font-medium">>3 Days Stale</span>
+      </div>
+    </div>
+
+    <div onclick="setFilter('all')" class="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 rounded-xl transition">
+      <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block">Active Pipeline</span>
+      <div class="flex items-baseline justify-between mt-2">
+        <span id="kpi-pipeline" class="text-2xl font-bold text-indigo-300">$10,200</span>
+        <span class="text-xs text-slate-400">5 Accounts</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Tab Controls -->
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+      <button onclick="setFilter('who_to_send')" id="tab-who_to_send" class="tab-btn px-3 py-1.5 rounded-lg transition text-slate-400 hover:text-white">📤 Who to Send</button>
+      <button onclick="setFilter('what_sent')" id="tab-what_sent" class="tab-btn px-3 py-1.5 rounded-lg transition text-slate-400 hover:text-white">📬 What Already Sent</button>
+      <button onclick="setFilter('who_responded')" id="tab-who_responded" class="tab-btn px-3 py-1.5 rounded-lg transition text-slate-400 hover:text-white">💬 Who Responded</button>
+      <button onclick="setFilter('who_to_follow_up')" id="tab-who_to_follow_up" class="tab-btn px-3 py-1.5 rounded-lg transition text-slate-400 hover:text-white">⏰ Who to Follow Up</button>
+      <button onclick="setFilter('all')" id="tab-all" class="tab-btn px-3 py-1.5 rounded-lg transition bg-indigo-600 text-white">🗄️ All Metadata</button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <select id="vertical-filter" onchange="renderLeads()" class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-lg px-3 py-2 outline-none">
+        <option value="all">All Verticals</option>
+        <option value="dentist">Dentists</option>
+        <option value="restaurant">Restaurants</option>
+        <option value="salon">Salons & Spas</option>
+        <option value="contractor">Contractors & Trades</option>
+      </select>
+      <input type="text" id="search-input" onkeyup="renderLeads()" placeholder="Search domain, business..." class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-lg px-3 py-2 outline-none w-56 placeholder-slate-500">
+    </div>
+  </div>
+
+  <!-- Master Data Table -->
+  <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-950/80 text-slate-400 uppercase font-semibold border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4">Business & Domain</th>
+            <th class="py-3 px-4">Vertical</th>
+            <th class="py-3 px-4">Detected Mobile Flaw</th>
+            <th class="py-3 px-4">Direct Contact</th>
+            <th class="py-3 px-4">Lifecycle Status</th>
+            <th class="py-3 px-4">Timing & Follow-Up</th>
+            <th class="py-3 px-4">Reply / Preview Info</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="leads-table-body" class="divide-y divide-slate-800/60 text-slate-300">
+          <!-- Dynamically Injected -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Comparison Modal Simulator -->
+  <div id="modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="modal-title" class="text-base font-bold text-white">Mobile Flaw vs. Astro Concept Fix</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="space-y-2">
+        <p id="modal-flaw" class="text-xs text-amber-400 font-medium"></p>
+        <div class="grid grid-cols-2 gap-3 text-center text-xs">
+          <div class="bg-slate-950 p-4 rounded-xl border border-red-500/30">
+            <span class="text-red-400 font-bold block mb-2">CURRENT MOBILE SITE (390px)</span>
+            <div class="h-44 bg-slate-900 rounded-lg flex items-center justify-center text-slate-500 border border-slate-800">
+              [Simulated Broken / Pinch-Zoom Viewport]
+            </div>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-emerald-500/30">
+            <span class="text-emerald-400 font-bold block mb-2">ASTRO CONCEPT FIX (390px)</span>
+            <div class="h-44 bg-slate-900 rounded-lg flex items-center justify-center text-slate-500 border border-slate-800">
+              [Instant Static HTML & Direct Call Bar]
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentFilter = 'all';
+    let allLeads = [
+      {
+        id: "lead_01",
+        businessName: "Lone Star Dental Arts",
+        domain: "lonestardentalarts.com",
+        vertical: "dentist",
+        phone: "+15125550192",
+        contactEmail: "office@lonestardentalarts.com",
+        mobileFlaw: "Emergency phone buried 1,800px below fold (no click-to-call)",
+        status: "READY_TO_SEND",
+        sentAt: null,
+        followUpDueAt: null,
+        replyCategory: "NONE",
+        replySnippet: null,
+        previewToken: null,
+        previewViews: 0,
+        dealValue: 2500
+      },
+      {
+        id: "lead_02",
+        businessName: "Bella Tavola Trattoria",
+        domain: "bellatavolatrattoria.com",
+        vertical: "restaurant",
+        phone: "+15125550144",
+        contactEmail: "manager@bellatavolatrattoria.com",
+        mobileFlaw: "14MB PDF menu forces mobile pinch, zoom and pan",
+        status: "SENT",
+        sentAt: "2026-11-25T14:30:00Z",
+        followUpDueAt: "2026-11-28T14:30:00Z",
+        replyCategory: "NONE",
+        replySnippet: null,
+        previewToken: null,
+        previewViews: 0,
+        dealValue: 1800
+      },
+      {
+        id: "lead_03",
+        businessName: "Lumiere Hair Studio & Spa",
+        domain: "lumierehairstudio.com",
+        vertical: "salon",
+        phone: "+15125550188",
+        contactEmail: "info@lumierehairstudio.com",
+        mobileFlaw: "No booking button above fold; requires 4 scrolls",
+        status: "REPLIED",
+        sentAt: "2026-11-27T09:15:00Z",
+        followUpDueAt: null,
+        replyCategory: "POSITIVE",
+        replySnippet: "Hi John, saw the comparison picture. Where is the link to test the new version?",
+        previewToken: "tok_lumiere_14d_demo",
+        previewViews: 3,
+        dealValue: 2200
+      },
+      {
+        id: "lead_04",
+        businessName: "Apex Plumbing & HVAC Pros",
+        domain: "apexplumbinghvac.com",
+        vertical: "contractor",
+        phone: "+15125550110",
+        contactEmail: "dispatch@apexplumbinghvac.com",
+        mobileFlaw: "Missing 24/7 emergency dispatch tap bar",
+        status: "SENT",
+        sentAt: "2026-11-28T16:00:00Z",
+        followUpDueAt: "2026-12-01T16:00:00Z",
+        replyCategory: "NONE",
+        replySnippet: null,
+        previewToken: null,
+        previewViews: 0,
+        dealValue: 3200
+      },
+      {
+        id: "lead_05",
+        businessName: "Austin Precision Smiles",
+        domain: "austinprecisionsmiles.com",
+        vertical: "dentist",
+        phone: "+15125550133",
+        contactEmail: "dr.miller@austinprecisionsmiles.com",
+        mobileFlaw: "Missing mobile patient intake portal & tap-to-call banner",
+        status: "REPLIED",
+        sentAt: "2026-11-24T11:00:00Z",
+        followUpDueAt: null,
+        replyCategory: "QUESTION",
+        replySnippet: "This looks much cleaner. What is the total cost to migrate our domain to this?",
+        previewToken: "tok_austin_smiles_14d",
+        previewViews: 6,
+        dealValue: 2500
+      }
+    ];
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-${filter}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-600', 'text-white');
+        activeBtn.classList.remove('text-slate-400');
+      }
+      renderLeads();
+    }
+
+    function renderLeads() {
+      const tbody = document.getElementById('leads-table-body');
+      tbody.innerHTML = '';
+      const vertical = document.getElementById('vertical-filter').value;
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const now = new Date();
+
+      const filtered = allLeads.filter(l => {
+        if (vertical !== 'all' && l.vertical !== vertical) return false;
+        if (search && !l.businessName.toLowerCase().includes(search) && !l.domain.toLowerCase().includes(search)) return false;
+        if (currentFilter === 'who_to_send') return l.status === 'READY_TO_SEND';
+        if (currentFilter === 'what_sent') return l.status === 'SENT';
+        if (currentFilter === 'who_responded') return l.status === 'REPLIED';
+        if (currentFilter === 'who_to_follow_up') {
+          return l.status === 'SENT' && l.followUpDueAt && new Date(l.followUpDueAt) <= now;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-500">No leads match this view.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(lead => {
+        const isFollowUpDue = lead.status === 'SENT' && lead.followUpDueAt && new Date(lead.followUpDueAt) <= now;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <span class="font-bold text-white block">${lead.businessName}</span>
+            <span class="text-slate-400 font-mono text-[11px]">${lead.domain}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider badge-${lead.vertical}">${lead.vertical}</span>
+          </td>
+          <td class="py-3 px-4 max-w-xs">
+            <span class="text-slate-300 block leading-tight mb-1">${lead.mobileFlaw}</span>
+            <button onclick="openModal('${lead.businessName}', '${lead.mobileFlaw}')" class="text-indigo-400 hover:text-indigo-300 text-[11px] underline">View Comparison</button>
+          </td>
+          <td class="py-3 px-4">
+            <span class="text-slate-300 block">${lead.contactEmail}</span>
+            <span class="text-slate-500 font-mono text-[11px]">${lead.phone}</span>
+          </td>
+          <td class="py-3 px-4">
+            ${lead.status === 'READY_TO_SEND' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-medium">Ready to Send</span>' : ''}
+            ${lead.status === 'SENT' ? '<span class="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 font-medium">Sent (Zero-Link)</span>' : ''}
+            ${lead.status === 'REPLIED' && lead.replyCategory === 'POSITIVE' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium">Positive Reply</span>' : ''}
+            ${lead.status === 'REPLIED' && lead.replyCategory === 'QUESTION' ? '<span class="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-medium">Asked Pricing</span>' : ''}
+            ${lead.status === 'SUPPRESSED' ? '<span class="px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 font-medium">Suppressed</span>' : ''}
+          </td>
+          <td class="py-3 px-4 text-[11px]">
+            ${lead.sentAt ? `<div>Sent: ${new Date(lead.sentAt).toLocaleDateString()}</div>` : '<div class="text-slate-500">Not sent yet</div>'}
+            ${isFollowUpDue ? `<span class="text-rose-400 font-bold block mt-0.5">⚠️ Follow-up Due</span>` : ''}
+            ${lead.followUpDueAt && !isFollowUpDue ? `<span class="text-slate-500 block">Due: ${new Date(lead.followUpDueAt).toLocaleDateString()}</span>` : ''}
+          </td>
+          <td class="py-3 px-4 text-[11px]">
+            ${lead.replySnippet ? `<div class="text-slate-300 italic mb-1">"${lead.replySnippet.slice(0, 45)}..."</div>` : ''}
+            ${lead.previewToken ? `<span class="text-emerald-400 font-mono">Token Active (${lead.previewViews} views)</span>` : '<span class="text-slate-500">No token minted</span>'}
+          </td>
+          <td class="py-3 px-4 text-right">
+            ${lead.status === 'READY_TO_SEND' ? `
+              <button onclick="dispatchEmail('${lead.id}')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold shadow transition">Dispatch Email 1</button>
+            ` : ''}
+            ${isFollowUpDue ? `
+              <button onclick="sendFollowUp('${lead.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-semibold shadow transition">Send Follow-Up</button>
+            ` : ''}
+            ${lead.status === 'REPLIED' && !lead.previewToken ? `
+              <button onclick="grantPreview('${lead.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow transition">Mint 14d Link</button>
+            ` : ''}
+            ${lead.previewToken ? `
+              <button onclick="markWon('${lead.id}')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold transition">Mark Won ($${lead.dealValue})</button>
+            ` : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function dispatchEmail(id) {
+      const l = allLeads.find(x => x.id === id);
+      if (l) {
+        l.status = 'SENT';
+        l.sentAt = new Date().toISOString();
+        l.followUpDueAt = new Date(Date.now() + 3 * 86400000).toISOString();
+        alert(`Dispatched screenshot-first Email 1 (zero external links) to ${l.contactEmail}`);
+        renderLeads();
+      }
+    }
+
+    function grantPreview(id) {
+      const l = allLeads.find(x => x.id === id);
+      if (l) {
+        l.previewToken = 'tok_' + Math.random().toString(36).substring(7);
+        alert(`Minted 14-day signed JWT preview token for ${l.domain}`);
+        renderLeads();
+      }
+    }
+
+    function sendFollowUp(id) {
+      const l = allLeads.find(x => x.id === id);
+      if (l) {
+        l.followUpDueAt = new Date(Date.now() + 4 * 86400000).toISOString();
+        alert(`Threaded follow-up sent to ${l.contactEmail}`);
+        renderLeads();
+      }
+    }
+
+    function markWon(id) {
+      const l = allLeads.find(x => x.id === id);
+      if (l) {
+        alert(`🎉 Deal Won for ${l.businessName}! Scope: $${l.dealValue}. Preparing live domain rollout.`);
+      }
+    }
+
+    function openModal(name, flaw) {
+      document.getElementById('modal-title').innerText = `${name} | Mobile Experience Comparison`;
+      document.getElementById('modal-flaw').innerText = `Detected Friction: ${flaw}`;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+    }
+
+    renderLeads();
+  </script>
+</body>
+</html>
