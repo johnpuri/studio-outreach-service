@@ -166,93 +166,27 @@
 
   <script>
     let currentFilter = 'all';
-    let allLeads = [
-      {
-        id: "lead_01",
-        businessName: "Lone Star Dental Arts",
-        domain: "lonestardentalarts.com",
-        vertical: "dentist",
-        phone: "+15125550192",
-        contactEmail: "office@lonestardentalarts.com",
-        mobileFlaw: "Emergency phone buried 1,800px below fold (no click-to-call)",
-        status: "READY_TO_SEND",
-        sentAt: null,
-        followUpDueAt: null,
-        replyCategory: "NONE",
-        replySnippet: null,
-        previewToken: null,
-        previewViews: 0,
-        dealValue: 2500
-      },
-      {
-        id: "lead_02",
-        businessName: "Bella Tavola Trattoria",
-        domain: "bellatavolatrattoria.com",
-        vertical: "restaurant",
-        phone: "+15125550144",
-        contactEmail: "manager@bellatavolatrattoria.com",
-        mobileFlaw: "14MB PDF menu forces mobile pinch, zoom and pan",
-        status: "SENT",
-        sentAt: "2026-11-25T14:30:00Z",
-        followUpDueAt: "2026-11-28T14:30:00Z",
-        replyCategory: "NONE",
-        replySnippet: null,
-        previewToken: null,
-        previewViews: 0,
-        dealValue: 1800
-      },
-      {
-        id: "lead_03",
-        businessName: "Lumiere Hair Studio & Spa",
-        domain: "lumierehairstudio.com",
-        vertical: "salon",
-        phone: "+15125550188",
-        contactEmail: "info@lumierehairstudio.com",
-        mobileFlaw: "No booking button above fold; requires 4 scrolls",
-        status: "REPLIED",
-        sentAt: "2026-11-27T09:15:00Z",
-        followUpDueAt: null,
-        replyCategory: "POSITIVE",
-        replySnippet: "Hi John, saw the comparison picture. Where is the link to test the new version?",
-        previewToken: "tok_lumiere_14d_demo",
-        previewViews: 3,
-        dealValue: 2200
-      },
-      {
-        id: "lead_04",
-        businessName: "Apex Plumbing & HVAC Pros",
-        domain: "apexplumbinghvac.com",
-        vertical: "contractor",
-        phone: "+15125550110",
-        contactEmail: "dispatch@apexplumbinghvac.com",
-        mobileFlaw: "Missing 24/7 emergency dispatch tap bar",
-        status: "SENT",
-        sentAt: "2026-11-28T16:00:00Z",
-        followUpDueAt: "2026-12-01T16:00:00Z",
-        replyCategory: "NONE",
-        replySnippet: null,
-        previewToken: null,
-        previewViews: 0,
-        dealValue: 3200
-      },
-      {
-        id: "lead_05",
-        businessName: "Austin Precision Smiles",
-        domain: "austinprecisionsmiles.com",
-        vertical: "dentist",
-        phone: "+15125550133",
-        contactEmail: "dr.miller@austinprecisionsmiles.com",
-        mobileFlaw: "Missing mobile patient intake portal & tap-to-call banner",
-        status: "REPLIED",
-        sentAt: "2026-11-24T11:00:00Z",
-        followUpDueAt: null,
-        replyCategory: "QUESTION",
-        replySnippet: "This looks much cleaner. What is the total cost to migrate our domain to this?",
-        previewToken: "tok_austin_smiles_14d",
-        previewViews: 6,
-        dealValue: 2500
+    let allLeads = [];
+
+    async function loadDashboardData() {
+      try {
+        const [leadsRes, statsRes] = await Promise.all([
+          fetch('/api/leads'),
+          fetch('/api/stats')
+        ]);
+        const leadsJson = await leadsRes.json();
+        const stats = await statsRes.json();
+        allLeads = leadsJson.leads || [];
+        document.getElementById('kpi-ready').innerText = stats.readyToSend ?? 0;
+        document.getElementById('kpi-sent').innerText = stats.sentActive ?? 0;
+        document.getElementById('kpi-replied').innerText = stats.responded ?? 0;
+        document.getElementById('kpi-followup').innerText = stats.followUpDue ?? 0;
+        document.getElementById('kpi-pipeline').innerText = `$${(stats.pipelineValueUsd || 0).toLocaleString()}`;
+      } catch (err) {
+        console.warn('Failed to fetch dashboard data:', err);
       }
-    ];
+      renderLeads();
+    }
 
     function setFilter(filter) {
       currentFilter = filter;
@@ -347,31 +281,25 @@
       });
     }
 
-    function dispatchEmail(id) {
-      const l = allLeads.find(x => x.id === id);
-      if (l) {
-        l.status = 'SENT';
-        l.sentAt = new Date().toISOString();
-        l.followUpDueAt = new Date(Date.now() + 3 * 86400000).toISOString();
-        alert(`Dispatched screenshot-first Email 1 (zero external links) to ${l.contactEmail}`);
-        renderLeads();
-      }
+    async function dispatchEmail(id) {
+      const res = await fetch(`/api/leads/${id}/dispatch`, { method: 'POST' });
+      const data = await res.json();
+      alert(`Email 1 processed (${data.mode || 'draft'}) for ${data.lead?.contactEmail || id}`);
+      await loadDashboardData();
     }
 
-    function grantPreview(id) {
-      const l = allLeads.find(x => x.id === id);
-      if (l) {
-        l.previewToken = 'tok_' + Math.random().toString(36).substring(7);
-        alert(`Minted 14-day signed JWT preview token for ${l.domain}`);
-        renderLeads();
-      }
+    async function grantPreview(id) {
+      const res = await fetch(`/api/leads/${id}/grant-preview`, { method: 'POST' });
+      const data = await res.json();
+      alert(`Minted 14-day signed JWT preview: ${data.previewUrl}`);
+      await loadDashboardData();
     }
 
     function sendFollowUp(id) {
       const l = allLeads.find(x => x.id === id);
       if (l) {
         l.followUpDueAt = new Date(Date.now() + 4 * 86400000).toISOString();
-        alert(`Threaded follow-up sent to ${l.contactEmail}`);
+        alert(`Threaded follow-up queued for ${l.contactEmail}`);
         renderLeads();
       }
     }
@@ -393,7 +321,7 @@
       document.getElementById('modal').classList.add('hidden');
     }
 
-    renderLeads();
+    loadDashboardData();
   </script>
 </body>
 </html>
